@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设计系统预览 · 官网</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./design-system/tokens.css">
+<style>
+  /* 本文件只服务于“看方案”，不属于官网正式页面 */
+  .preview-bar {
+    background: #0F172A; color: #fff;
+    font-size: var(--text-xs); letter-spacing: .02em;
+    padding: 10px var(--gutter); text-align: center;
+  }
+  .preview-bar strong { color: #7DD3FC; font-weight: 700; }
+
+  .hero { padding-block: clamp(56px, 9vw, 104px); position: relative; overflow: hidden; }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(760px 380px at 78% -8%, rgba(3,105,161,.10), transparent 70%),
+      radial-gradient(600px 300px at 6% 0%, rgba(15,23,42,.06), transparent 70%);
+    pointer-events: none;
+  }
+  .hero > .container { position: relative; }
+  .hero__grid {
+    display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(32px, 4vw, 64px);
+    align-items: center;
+  }
+  .hero h1 { margin-bottom: var(--space-lg); }
+  .hero h1 em { font-style: normal; color: var(--color-accent); }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-md); margin-top: var(--space-xl); }
+  .hero__meta {
+    display: flex; flex-wrap: wrap; gap: var(--space-lg);
+    margin-top: var(--space-xl); padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-border);
+    font-size: var(--text-sm); color: var(--color-muted-foreground);
+  }
+  .hero__meta b { display: block; color: var(--color-primary); font-size: var(--text-xl); }
+
+  /* 右侧示意面板 */
+  .panel {
+    background: var(--color-card); border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl); box-shadow: var(--shadow-xl);
+    overflow: hidden;
+  }
+  .panel__head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 16px; border-bottom: 1px solid var(--color-border);
+    background: var(--slate-50);
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--slate-300); }
+  .panel__body { padding: var(--space-lg); display: grid; gap: var(--space-md); }
+  .row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; border: 1px solid var(--color-border);
+    border-radius: var(--radius-md); background: var(--color-card);
+    font-size: var(--text-sm);
+  }
+  .row__who { display: flex; align-items: center; gap: 10px; color: var(--color-primary); font-weight: 500; }
+  .avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--blue-100); color: var(--blue-700);
+    display: grid; place-items: center; font-size: 12px; font-weight: 700;
+  }
+  .score { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--color-accent); }
+
+  /* 色板 */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: var(--space-md); }
+  .swatch { border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; background: var(--color-card); }
+  .swatch__chip { height: 64px; }
+  .swatch__meta { padding: 10px 12px; font-size: var(--text-xs); line-height: 1.5; }
+  .swatch__meta b { display: block; font-size: var(--text-sm); color: var(--color-primary); }
+  .swatch__meta code { color: var(--color-muted-foreground); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  /* 字体 */
+  .type-row { display: grid; grid-template-columns: 132px 1fr; gap: var(--space-lg); align-items: baseline;
+    padding-block: var(--space-md); border-bottom: 1px dashed var(--color-border); }
+  .type-row:last-child { border-bottom: 0; }
+  .type-row > span { font-size: var(--text-xs); color: var(--color-muted-foreground); font-family: ui-monospace, monospace; }
+
+  /* 网格 */
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-lg); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--space-xl); }
+  .stack { display: grid; gap: var(--space-md); }
+  .inline { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: center; }
+  .icon { width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .icon-box {
+    width: 40px; height: 40px; border-radius: var(--radius-md);
+    display: grid; place-items: center; margin-bottom: var(--space-md);
+    background: var(--blue-50); color: var(--blue-700);
+  }
+  .muted { color: var(--color-muted-foreground); font-size: var(--text-sm); }
+
+  /* 方案对比 */
+  .alt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-lg); }
+  .alt { border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-lg); background: var(--color-card); }
+  .alt--chosen { border-color: var(--color-accent); box-shadow: 0 0 0 3px rgba(3,105,161,.12); }
+  .alt__strip { display: flex; height: 40px; border-radius: var(--radius-sm); overflow: hidden; margin-bottom: var(--space-md); }
+  .alt__strip i { flex: 1; }
+  .alt h4 { margin-bottom: var(--space-xs); }
+  .alt p { font-size: var(--text-sm); color: var(--color-muted-foreground); margin: 0 0 var(--space-sm); }
+
+  .footer { background: var(--color-primary); color: #CBD5E1; padding-block: var(--space-2xl); font-size: var(--text-sm); }
+  .footer a { color: #E2E8F0; }
+  .footer__grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: var(--space-xl); }
+  .footer h4 { color: #fff; font-size: var(--text-sm); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
+  .footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .footer__bottom { margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: 1px solid rgba(255,255,255,.12);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-md); font-size: var(--text-xs); }
+
+  .section-head { max-width: 680px; margin-bottom: var(--space-xl); }
+  .section-head p { color: var(--color-muted-foreground); margin: 0; }
+
+  @media (max-width: 900px) {
+    .hero__grid { grid-template-columns: 1fr; }
+    .footer__grid { grid-template-columns: 1fr 1fr; }
+    .type-row { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="preview-bar">
+  设计系统预览 · 方案来自 <strong>ui-ux-pro-max --design-system</strong> ｜ 配色与字体均取自 <code>design-system/tokens.css</code>
+</div>
+
+<!-- 导航 -->
+<header class="nav">
+  <div class="nav__inner">
+    <a href="#" style="display:flex;align-items:center;gap:10px;color:var(--color-primary);font-weight:700;text-decoration:none;">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12h8M12 8v8"/></svg>
+      品牌
+    </a>
+    <nav style="display:flex;gap:var(--space-lg);margin-left:var(--space-lg);" aria-label="主导航">
+      <a class="nav__link" href="#colors">产品</a>
+      <a class="nav__link" href="#type">方案</a>
+      <a class="nav__link" href="#components">价格</a>
+      <a class="nav__link" href="#form">客户案例</a>
+    </nav>
+    <div style="margin-left:auto;display:flex;gap:var(--space-sm);align-items:center;">
+      <a class="btn btn--ghost" href="#">登录</a>
+      <a class="btn btn--primary" href="#">预约演示</a>
+    </div>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container hero__grid">
+    <div>
+      <p class="eyebrow">AI 获客 · 数字员工 · CRM</p>
+      <h1>把评论区<br>变成<em>客户池</em></h1>
+      <p class="lead">自动采集社媒评论区、识别高意向客户、沉淀到统一线索池，再由数字员工完成首次触达与跟进记录。</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="#">免费试用 14 天</a>
+        <a class="btn btn--secondary" href="#">查看方案 / 价格</a>
+      </div>
+      <div class="hero__meta">
+        <div><b>127</b>条评论入库（示例）</div>
+        <div><b>5</b>条高意向线索</div>
+        <div><b>3</b>个渠道统一接入</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="muted" style="margin-left:8px;font-size:var(--text-xs)">线索池 · 今日</span>
+      </div>
+      <div class="panel__body">
+        <div class="row">
+          <span class="row__who"><span class="avatar">小</span>张女士 · 小红书</span>
+          <span class="score">25</span>
+        </div>
+        <div class="row">
+          <span class="row__who"><span class="avatar">王</span>王先生 · 抖音</span>
+          <span class="score">23</span>
+        </div>
+        <div class="row">
+          <span class="row__who"><span class="avatar">李</span>李女士 · 抖音</span>
+          <span class="score">20</span>
+        </div>
+        <div class="inline" style="margin-top:4px">
+          <span class="badge badge--success">已触达 2</span>
+          <span class="badge badge--neutral">待跟进 3</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 色板 -->
+<section class="section section--muted" id="colors">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Color</p>
+      <h2>16 个语义色，一套信任蓝</h2>
+      <p>主色是深藏青 <code>#0F172A</code>（决策级信任感），CTA 是天蓝 <code>#0369A1</code>。不用 AI 紫粉渐变——这是该方案明确列在禁用清单上的。</p>
+    </div>
+    <div class="swatches">
+      <div class="swatch"><div class="swatch__chip" style="background:var(--color-primary)"></div><div class="swatch__meta"><b>Primary 主色</b><code>#0F172A</code></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:var(--color-accent)"></div><div class="swatch__meta"><b>Accent / CTA</b><code>#0369A1</code></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:var(--color-secondary)"></div><div class="swatch__meta"><b>Secondary</b><code>#334155</code></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:var(--color-background)"></div><div class="swatch__meta"><b>Background</b><code>#F8FAFC</code></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:var(--color-foreground)"></div><div class="swatch__meta"><b>Foreground</b><code>#020617</code></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:var(--color-muted)"></div><div class="swatch__meta"><b>Muted</b><code>#E8ECF1</code></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:var(--color-muted-foreground)"></div><div class="swatch__meta"><b>Muted FG</b><code>#475569</code></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:var(--color-border)"></div><div class="swatch__meta"><b>Border</b><code>#E2E8F0</code></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:var(--color-destructive)"></div><div class="swatch__meta"><b>Destructive</b><code>#DC2626</code></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:var(--blue-700)"></div><div class="swatch__meta"><b>Blue 700</b><code>#0369A1</code></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:var(--blue-50)"></div><div class="swatch__meta"><b>Blue 50</b><code>#F0F9FF</code></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:var(--green-600)"></div><div class="swatch__meta"><b>Success</b><code>#047857</code></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 字体 -->
+<section class="section" id="type">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Typography</p>
+      <h2>Noto Sans SC 单一字族，靠字重与字号拉层级</h2>
+      <p>中文站不玩花体，标题 700 + 收紧字距 −0.02em，正文 400 / 行高 1.7，正文最小 16px 保证可读性。</p>
+    </div>
+    <div class="type-row"><span>H1 · clamp 36→64</span><h1 style="margin:0">让线索自己找上门</h1></div>
+    <div class="type-row"><span>H2 · clamp 32→44</span><h2 style="margin:0">三步接入现有获客流程</h2></div>
+    <div class="type-row"><span>H3 · 22 / 700</span><h3 style="margin:0">评论意向识别</h3></div>
+    <div class="type-row"><span>Lead · 18 / 1.35</span><p class="lead" style="margin:0">把「多少钱」「怎么报名」「能便宜点吗」自动打成 0–100 分，高于阈值才进线索池。</p></div>
+    <div class="type-row"><span>Body · 16 / 1.7</span><p style="margin:0">正文用于长段说明。中文在 16px、行高 1.7 时阅读最省力，低于 16px 在 1440 宽屏上会显廉价。</p></div>
+    <div class="type-row"><span>Eyebrow · 13 / 700</span><p class="eyebrow" style="margin:0">Case Study</p></div>
+  </div>
+</section>
+
+<!-- 组件 -->
+<section class="section section--muted" id="components">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Components</p>
+      <h2>按钮、卡片、徽标</h2>
+      <p>按钮最小高度 48px（超过 44px 触控标准），全部带 cursor 与 150–300ms 过渡。</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 class="card__title">按钮三态</h3>
+        <div class="inline" style="margin-bottom:var(--space-md)">
+          <button class="btn btn--primary">主操作</button>
+          <button class="btn btn--secondary">次操作</button>
+          <button class="btn btn--ghost">文字按钮</button>
+        </div>
+        <div class="inline">
+          <span class="badge">新功能</span>
+          <span class="badge badge--success">已成交</span>
+          <span class="badge badge--neutral">待跟进</span>
+          <span class="badge badge--danger">已流失</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="icon-box">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <h3 class="card__title">评论意向识别</h3>
+        <p class="card__text">按问价、购买、联系、预约、位置、意向、紧迫七类意图加权打分，客套话直接封顶。</p>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:var(--space-lg)">
+      <div class="card">
+        <h3 class="card__title">采集</h3>
+        <p class="card__text">抖音 / 小红书关键词搜索、详情页、评论区翻查，断点续采。</p>
+      </div>
+      <div class="card">
+        <h3 class="card__title">识别</h3>
+        <p class="card__text">规则或大模型打分，输出意向等级与原始评论。</p>
+      </div>
+      <div class="card">
+        <h3 class="card__title">跟进</h3>
+        <p class="card__text">线索池去重、分配、触达话术、状态流转。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 表单 -->
+<section class="section" id="form">
+  <div class="container">
+    <div class="grid-2">
+      <div>
+        <p class="eyebrow">Form</p>
+        <h2>留资表单</h2>
+        <p class="muted">输入框 48px 高、16px 字号（避免 iOS 自动放大），聚焦时给出 3px 蓝色光环，而不是只描边。</p>
+      </div>
+      <div class="card">
+        <form onsubmit="return false">
+          <div class="field">
+            <label class="label" for="name">称呼</label>
+            <input class="input" id="name" type="text" placeholder="您怎么称呼">
+          </div>
+          <div class="field">
+            <label class="label" for="phone">手机号</label>
+            <input class="input" id="phone" type="tel" placeholder="用于接收方案与报价">
+            <span class="hint">我们只用于本次沟通，不做二次营销</span>
+          </div>
+          <div class="field">
+            <label class="label" for="msg">想解决的问题</label>
+            <textarea class="textarea" id="msg" placeholder="例如：抖音评论区有人问价格，人工回复不过来"></textarea>
+          </div>
+          <button class="btn btn--primary btn--block" type="submit">提交，1 个工作日内联系我</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 方案对比 -->
+<section class="section section--muted">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Alternatives</p>
+      <h2>同时跑出来的另外两套</h2>
+      <p>同一个工具、不同定位关键词的结果。喜欢哪套我可以直接换 tokens，页面代码不用改。</p>
+    </div>
+    <div class="alt-grid">
+      <div class="alt alt--chosen">
+        <div class="alt__strip">
+          <i style="background:#0F172A"></i><i style="background:#334155"></i><i style="background:#0369A1"></i><i style="background:#F8FAFC"></i>
+        </div>
+        <h4>Trust &amp; Authority <span class="badge" style="margin-left:6px">当前采用</span></h4>
+        <p>深藏青 + 天蓝，Accessible &amp; Ethical 风格。最像正经企业软件，适合卖 B2B 服务、要客户敢留手机号。</p>
+      </div>
+      <div class="alt">
+        <div class="alt__strip">
+          <i style="background:#2563EB"></i><i style="background:#3B82F6"></i><i style="background:#EA580C"></i><i style="background:#F8FAFC"></i>
+        </div>
+        <h4>Glassmorphism</h4>
+        <p>亮蓝 + 橙 CTA + 毛玻璃。视觉更活跃，适合 C 端产品或想要“科技感”的 SaaS，但企业客户会觉得轻。</p>
+      </div>
+      <div class="alt">
+        <div class="alt__strip">
+          <i style="background:#7C3AED"></i><i style="background:#0891B2"></i><i style="background:#FAF5FF"></i><i style="background:#0F172A"></i>
+        </div>
+        <h4>AI-Native UI</h4>
+        <p>紫 + 青，偏开发者工具调性。做 AI 产品时辨识度高，但和自己定的“禁用 AI 紫渐变”冲突。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 页脚 -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;margin-bottom:var(--space-md)">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12h8M12 8v8"/></svg>
+          品牌
+        </div>
+        <p style="margin:0;max-width:34ch">把社媒评论区的高意向客户，变成可跟进的商机。</p>
+      </div>
+      <div>
+        <h4>产品</h4>
+        <ul><li><a href="#">线索采集</a></li><li><a href="#">意向识别</a></li><li><a href="#">数字员工</a></li></ul>
+      </div>
+      <div>
+        <h4>资源</h4>
+        <ul><li><a href="#">接入文档</a></li><li><a href="#">合规说明</a></li><li><a href="#">更新日志</a></li></ul>
+      </div>
+      <div>
+        <h4>联系</h4>
+        <ul><li><a href="#">预约演示</a></li><li><a href="#">商务合作</a></li><li><a href="#">support@example.com</a></li></ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2026 品牌 · 示例文案，仅用于设计预览</span>
+      <span>隐私政策 · 服务条款</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
